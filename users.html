@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Manage Users | PlaceMentor</title>
+
+<style>
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg, #0F172A, #1E1B4B, #312E81);
+    color: white;
+    min-height: 100vh;
+    padding: 30px;
+}
+
+.topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 30px;
+}
+
+.topbar h1 {
+    font-size: 22px;
+}
+
+.back-btn {
+    background: rgba(255,255,255,0.1);
+    color: white;
+    border: 1px solid rgba(255,255,255,0.2);
+    padding: 10px 18px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 14px;
+    text-decoration: none;
+    transition: 0.2s;
+}
+
+.back-btn:hover {
+    background: rgba(255,255,255,0.2);
+}
+
+.actions {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.btn {
+    background: #6C8DFF;
+    color: white;
+    padding: 10px 18px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 14px;
+    transition: 0.2s;
+}
+
+.btn:hover {
+    background: #5a7aee;
+}
+
+.stats {
+    display: flex;
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.stat-card {
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 12px;
+    padding: 14px 20px;
+    min-width: 130px;
+}
+
+.stat-card p {
+    font-size: 12px;
+    color: rgba(255,255,255,0.6);
+    margin-bottom: 4px;
+}
+
+.stat-card h3 {
+    font-size: 22px;
+    font-weight: bold;
+}
+
+.table-wrapper {
+    background: rgba(255,255,255,0.06);
+    border-radius: 15px;
+    overflow: hidden;
+    border: 1px solid rgba(255,255,255,0.1);
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+th, td {
+    padding: 14px 16px;
+    border-bottom: 1px solid rgba(255,255,255,0.07);
+    text-align: left;
+    font-size: 14px;
+}
+
+th {
+    background: rgba(30, 27, 75, 0.8);
+    font-size: 12px;
+    color: rgba(255,255,255,0.6);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    font-weight: normal;
+}
+
+tr:last-child td {
+    border-bottom: none;
+}
+
+tr:hover td {
+    background: rgba(255,255,255,0.04);
+}
+
+/* Role badge */
+.badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: bold;
+}
+
+.badge.admin {
+    background: rgba(234, 179, 8, 0.2);
+    color: #fbbf24;
+    border: 1px solid rgba(234, 179, 8, 0.4);
+}
+
+.badge.user {
+    background: rgba(99, 102, 241, 0.2);
+    color: #a5b4fc;
+    border: 1px solid rgba(99, 102, 241, 0.3);
+}
+
+/* Make Admin button */
+.make-admin-btn {
+    background: transparent;
+    color: #fbbf24;
+    border: 1px solid rgba(234, 179, 8, 0.4);
+    padding: 5px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 12px;
+    transition: 0.2s;
+}
+
+.make-admin-btn:hover {
+    background: rgba(234, 179, 8, 0.15);
+}
+
+.make-admin-btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+/* Loading / empty states */
+.state-row td {
+    text-align: center;
+    padding: 40px;
+    color: rgba(255,255,255,0.4);
+}
+
+.spinner {
+    display: inline-block;
+    width: 20px;
+    height: 20px;
+    border: 2px solid rgba(255,255,255,0.2);
+    border-top-color: white;
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+    vertical-align: middle;
+    margin-right: 8px;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+/* Toast notification */
+.toast {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    background: #1E1B4B;
+    border: 1px solid rgba(255,255,255,0.15);
+    color: white;
+    padding: 12px 20px;
+    border-radius: 10px;
+    font-size: 14px;
+    opacity: 0;
+    transform: translateY(10px);
+    transition: 0.3s;
+    z-index: 999;
+}
+
+.toast.show {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.toast.success { border-left: 3px solid #4ade80; }
+.toast.error   { border-left: 3px solid #f87171; }
+
+</style>
+</head>
+
+<body>
+
+<div class="topbar">
+    <h1>👥 Manage Users</h1>
+    <a href="dashboard.html" class="back-btn">← Back to Dashboard</a>
+</div>
+
+<!-- Stats -->
+<div class="stats">
+    <div class="stat-card">
+        <p>Total Users</p>
+        <h3 id="total-count">—</h3>
+    </div>
+    <div class="stat-card">
+        <p>Admins</p>
+        <h3 id="admin-count">—</h3>
+    </div>
+    <div class="stat-card">
+        <p>Students</p>
+        <h3 id="student-count">—</h3>
+    </div>
+</div>
+
+<div class="actions">
+    <button class="btn" onclick="loadUsers()">🔄 Refresh</button>
+</div>
+
+<div class="table-wrapper">
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>First Name</th>
+                <th>Last Name</th>
+                <th>Email</th>
+                <th>Phone</th>
+                <th>Role</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody id="usersTable">
+            <tr class="state-row">
+                <td colspan="7">
+                    <span class="spinner"></span> Loading users...
+                </td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+
+// ── Guard: admin only ──────────────────────────────────────
+const currentUser = JSON.parse(localStorage.getItem("user"));
+
+if (!currentUser || currentUser.role !== "admin") {
+    alert("Access Denied. Admins only.");
+    window.location.href = "dashboard.html";
+}
+
+const API = "http://localhost:3000";
+
+// ── Show toast ─────────────────────────────────────────────
+function showToast(msg, type = "success") {
+    const t = document.getElementById("toast");
+    t.textContent = msg;
+    t.className = `toast ${type} show`;
+    setTimeout(() => t.className = "toast", 3000);
+}
+
+// ── Load users ─────────────────────────────────────────────
+async function loadUsers() {
+
+    const token = localStorage.getItem("token");
+
+    if (!token) {
+        alert("Please login first.");
+        window.location.href = "login.html";
+        return;
+    }
+
+    const tbody = document.getElementById("usersTable");
+    tbody.innerHTML = `<tr class="state-row"><td colspan="7"><span class="spinner"></span> Loading...</td></tr>`;
+
+    try {
+
+        const res = await fetch(`${API}/users`, {
+            headers: {
+                "Authorization": `Bearer ${token}`,
+                "Content-Type": "application/json"
+            }
+        });
+
+        const data = await res.json();
+
+        if (!res.ok) throw new Error(data.message || "Failed to load users");
+
+        // Update stats
+        const admins = data.filter(u => u.role === "admin").length;
+        document.getElementById("total-count").textContent = data.length;
+        document.getElementById("admin-count").textContent = admins;
+        document.getElementById("student-count").textContent = data.length - admins;
+
+        if (data.length === 0) {
+            tbody.innerHTML = `<tr class="state-row"><td colspan="7">No users found.</td></tr>`;
+            return;
+        }
+
+        tbody.innerHTML = "";
+
+        data.forEach(u => {
+
+            const isCurrentUser = u.id === currentUser.id;
+            const isAdmin = u.role === "admin";
+
+            tbody.innerHTML += `
+                <tr>
+                    <td>${u.id}</td>
+                    <td>${u.firstName || "—"}</td>
+                    <td>${u.lastName || "—"}</td>
+                    <td>${u.email || "—"}</td>
+                    <td>${u.phone || "—"}</td>
+                    <td>
+                        <span class="badge ${isAdmin ? "admin" : "user"}">
+                            ${isAdmin ? "Admin" : "Student"}
+                        </span>
+                    </td>
+                    <td>
+                        ${isAdmin
+                            ? `<span style="font-size:12px; color:rgba(255,255,255,0.35);">Already admin</span>`
+                            : `<button class="make-admin-btn" onclick="makeAdmin(${u.id}, this)">
+                                   ⭐ Make Admin
+                               </button>`
+                        }
+                    </td>
+                </tr>
+            `;
+
+        });
+
+    } catch (err) {
+        tbody.innerHTML = `<tr class="state-row"><td colspan="7" style="color:#f87171;">⚠️ ${err.message}</td></tr>`;
+        showToast(err.message, "error");
+    }
+
+}
+
+// ── Make admin ─────────────────────────────────────────────
+async function makeAdmin(userId, btn) {
+
+    if (!confirm("Make this user an admin?")) return;
+
+    const token = localStorage.getItem("token");
+    btn.disabled = true;
+    btn.textContent = "Updating...";
+
+    try {
+
+        const res = await fetch(`${API}/make-admin`, {
+            method: "POST",
+            headers: {
+                "Authorization": `Bearer ${token}`,
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ userId })
+        });
+
+        const data = await res.json();
+
+        if (!res.ok) throw new Error(data.message || "Failed to update role");
+
+        showToast(`User ${userId} is now an admin! ✅`);
+        loadUsers(); // Refresh table
+
+    } catch (err) {
+        btn.disabled = false;
+        btn.textContent = "⭐ Make Admin";
+        showToast(err.message, "error");
+    }
+
+}
+
+// Auto-load on page open
+loadUsers();
+
+</script>
+
+</body>
+</html>

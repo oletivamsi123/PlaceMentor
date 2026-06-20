@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PlaceMentor Dashboard</title>
+
+<style>
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg, #0F172A, #1E1B4B, #312E81);
+    color: white;
+    min-height: 100vh;
+}
+
+.container {
+    display: flex;
+}
+
+/* Sidebar */
+.sidebar {
+    width: 250px;
+    min-height: 100vh;
+    background: rgba(0, 0, 0, 0.25);
+    backdrop-filter: blur(10px);
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+}
+
+.logo {
+    font-size: 24px;
+    font-weight: bold;
+    margin-bottom: 40px;
+}
+
+.menu a {
+    display: block;
+    color: white;
+    text-decoration: none;
+    padding: 12px;
+    border-radius: 10px;
+    margin-bottom: 10px;
+    transition: 0.3s;
+}
+
+.menu a:hover {
+    background: rgba(255, 255, 255, 0.15);
+}
+
+/* Admin-only link styling */
+.menu a.admin-link {
+    display: none; /* hidden by default */
+    background: rgba(234, 179, 8, 0.12);
+    border: 1px solid rgba(234, 179, 8, 0.3);
+    position: relative;
+}
+
+.menu a.admin-link:hover {
+    background: rgba(234, 179, 8, 0.22);
+}
+
+.admin-badge {
+    font-size: 10px;
+    background: rgba(234, 179, 8, 0.25);
+    color: #fbbf24;
+    padding: 2px 7px;
+    border-radius: 20px;
+    margin-left: 8px;
+    font-weight: bold;
+    vertical-align: middle;
+}
+
+/* Main Content */
+.main {
+    flex: 1;
+    padding: 30px;
+}
+
+.topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 30px;
+}
+
+.topbar h1 {
+    font-size: 22px;
+}
+
+.logout-btn {
+    background: #ef4444;
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 14px;
+    transition: 0.2s;
+}
+
+.logout-btn:hover {
+    background: #dc2626;
+}
+
+/* Role badge in topbar */
+.role-tag {
+    font-size: 12px;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-weight: bold;
+    margin-left: 12px;
+    vertical-align: middle;
+}
+
+.role-tag.admin {
+    background: rgba(234, 179, 8, 0.2);
+    color: #fbbf24;
+    border: 1px solid rgba(234, 179, 8, 0.4);
+}
+
+.role-tag.user {
+    background: rgba(99, 102, 241, 0.2);
+    color: #a5b4fc;
+    border: 1px solid rgba(99, 102, 241, 0.4);
+}
+
+/* Stats Cards */
+.cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 20px;
+    margin-bottom: 30px;
+}
+
+.card {
+    background: rgba(255, 255, 255, 0.1);
+    padding: 20px;
+    border-radius: 15px;
+    backdrop-filter: blur(8px);
+}
+
+.card h3 {
+    margin-bottom: 10px;
+    font-size: 14px;
+    color: rgba(255, 255, 255, 0.7);
+    font-weight: normal;
+}
+
+.card h2 {
+    font-size: 28px;
+    font-weight: bold;
+}
+
+/* Profile Section */
+.profile {
+    background: rgba(255, 255, 255, 0.1);
+    padding: 20px;
+    border-radius: 15px;
+    backdrop-filter: blur(8px);
+}
+
+.profile h2 {
+    margin-bottom: 14px;
+    font-size: 18px;
+}
+
+.profile p {
+    margin-top: 10px;
+    font-size: 15px;
+    color: rgba(255, 255, 255, 0.85);
+}
+
+@media (max-width: 768px) {
+    .container {
+        flex-direction: column;
+    }
+
+    .sidebar {
+        width: 100%;
+        min-height: auto;
+    }
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- Sidebar -->
+    <div class="sidebar">
+
+        <div class="logo">🚀 PlaceMentor</div>
+
+        <div class="menu">
+            <a href="#">🏠 Dashboard</a>
+            <a href="#">📄 Resume Analyzer</a>
+            <a href="#">💻 Coding Practice</a>
+            <a href="#">📝 Aptitude Tests</a>
+            <a href="#">🎯 Placement Roadmap</a>
+            <a href="#">👨‍💼 Interview Prep</a>
+
+            <!-- ADMIN ONLY: hidden by default, shown via JS -->
+            <a href="users.html" id="manage-users-link" class="admin-link">
+                👥 Manage Users
+                <span class="admin-badge">Admin</span>
+            </a>
+        </div>
+
+    </div>
+
+    <!-- Main Content -->
+    <div class="main">
+
+        <div class="topbar">
+            <h1 id="welcome"></h1>
+            <button class="logout-btn" onclick="logout()">Logout</button>
+        </div>
+
+        <!-- Stats Cards -->
+        <div class="cards">
+
+            <div class="card">
+                <h3>Resume Score</h3>
+                <h2>85%</h2>
+            </div>
+
+            <div class="card">
+                <h3>Coding Problems</h3>
+                <h2>120</h2>
+            </div>
+
+            <div class="card">
+                <h3>Mock Interviews</h3>
+                <h2>12</h2>
+            </div>
+
+            <div class="card">
+                <h3>Placement Readiness</h3>
+                <h2>78%</h2>
+            </div>
+
+        </div>
+
+        <!-- Profile Section -->
+        <div class="profile">
+
+            <h2>User Profile</h2>
+
+            <p><strong>Name:</strong> <span id="name"></span></p>
+            <p><strong>Email:</strong> <span id="email"></span></p>
+            <p><strong>Role:</strong> <span id="role-display"></span></p>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+
+const user = JSON.parse(localStorage.getItem("user"));
+
+if (!user) {
+    window.location.href = "login.html";
+}
+
+// Populate profile
+document.getElementById("welcome").innerText = "Welcome, " + user.firstName + " 👋";
+document.getElementById("name").innerText = user.firstName;
+document.getElementById("email").innerText = user.email;
+document.getElementById("role-display").innerText =
+    user.role === "admin" ? "Administrator" : "Student";
+
+// Show admin-only elements if role is admin
+if (user.role === "admin") {
+    document.getElementById("manage-users-link").style.display = "block";
+}
+
+function logout() {
+    localStorage.removeItem("user");
+    window.location.href = "login.html";
+}
+
+</script>
+
+</body>
+</html>

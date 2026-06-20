@@ -1,0 +1,82 @@
+/*
+  style.css — Shared base for login.html & register.html
+  Both pages use their own inline styles for layout/components.
+  This file only provides safe global resets that don't conflict.
+*/
+
+/* ── Reset ── */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+/* ── Root font & smoothing ── */
+html {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+/* ── Body base ── */
+body {
+  min-height: 100vh;
+}
+
+
+/* ── Remove default link underlines ── */
+a {
+  text-decoration: none;
+}
+
+/* ── Remove default list styles ── */
+ul, ol {
+  list-style: none;
+}
+
+/* ── Images responsive by default ── */
+img {
+  max-width: 100%;
+  display: block;
+}
+
+/* ── Remove default button appearance ── */
+button {
+  font-family: inherit;
+  cursor: pointer;
+}
+
+/* ── Remove input/textarea default styles ── */
+input,
+textarea,
+select {
+  font-family: inherit;
+  font-size: inherit;
+}
+
+/* ── Focus visible outline for accessibility ── */
+:focus-visible {
+  outline: 2px solid #6c8dff;
+  outline-offset: 2px;
+}
+
+/* ── Scrollbar styling (Webkit) ── */
+::-webkit-scrollbar {
+  width: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #080c14;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(108, 141, 255, 0.3);
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(108, 141, 255, 0.5);
+}
+
+/* ── Text selection color ── */
+::selection {
+  background: rgba(108, 141, 255, 0.3);
+  color: #e8ecf4;
+}
